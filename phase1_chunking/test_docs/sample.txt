@@ -1,0 +1,27 @@
+Kubernetes Deployment Runbook
+
+Section 1: Overview
+This runbook covers common Kubernetes deployment failures and their resolutions. It is intended for on-call engineers responding to production incidents.
+
+Section 2: Image Pull Errors
+The most common cause of deployment failures is an image pull error. This occurs when Kubernetes cannot pull the container image from the registry. Common causes include:
+- Incorrect image tag specified in the deployment manifest
+- Registry authentication credentials expired
+- Network connectivity issues to the container registry
+- Image does not exist in the registry
+
+To diagnose: Run `kubectl describe pod <pod-name>` and look for Events at the bottom. ImagePullBackOff or ErrImagePull indicates this issue.
+
+Section 3: OOMKilled
+OOMKilled means the container exceeded its memory limit and was killed by the kernel. This is NOT a crash — it's intentional enforcement of resource limits.
+
+To diagnose: Check if restartCount is increasing. Run `kubectl top pod <pod-name>` to see current memory usage. Increase the memory limit in the deployment spec if the usage is legitimate.
+
+Section 4: CrashLoopBackOff
+CrashLoopBackOff means the container is starting and then crashing repeatedly. Kubernetes backs off exponentially (waits longer each time) before restarting.
+
+Common causes:
+- Application startup error (check logs with kubectl logs <pod-name>)
+- Missing environment variables or secrets
+- Database connection failure at startup
+- Incorrect command or entrypoint in Dockerfile

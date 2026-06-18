@@ -155,7 +155,7 @@ class HuggingFaceLLMClient:
 
         self.client = OpenAI(
             base_url="https://router.huggingface.co/v1",
-            api_key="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",
+            api_key="+++",
         )
 
 
